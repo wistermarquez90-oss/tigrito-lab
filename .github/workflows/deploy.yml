@@ -37,8 +37,9 @@ jobs:
 
       - name: Instalar dependencias, compilar Astro y subir artefacto
         uses: withastro/action@v6
-        # with:
-        #   path: . # Descomenta si tu proyecto Astro está dentro de una subcarpeta
+        with:
+          package-manager: npm
+          # path: . # Descomenta si tu proyecto Astro está dentro de una subcarpeta
 
   deploy:
     needs: build
