@@ -1,6 +1,6 @@
 # Tigrito LAB (By calo) — Portafolio Audiovisual
 
-Portafolio web con estética retro **Y2K / Webcore / Pixel Art moderno** construido con **Astro 5 + Tailwind CSS v4** para **Carlos Padilla**, realizador audiovisual y editor de video. Listo para correr en local y desplegar automáticamente en **GitHub Pages**.
+Portafolio web carlos con estética retro **Y2K / Webcore / Pixel Art moderno** construido con **Astro 5 + Tailwind CSS v4** para **Carlos Padilla**, realizador audiovisual y editor de video. Listo para correr en local y desplegar automáticamente en **GitHub Pages**.
 
 ---
 
