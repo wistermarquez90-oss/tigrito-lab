@@ -1,0 +1,297 @@
+---
+/**
+ * ============================================================================
+ * COMPONENTE GLOBAL DE TRANSICIÓN PIXELADA (<PixelTransition />)
+ * ============================================================================
+ * Basado en <canvas> persistente entre páginas mediante `transition:persist`
+ * y Astro <ClientRouter /> (`astro:transitions/client`).
+ *
+ * Secuencia:
+ * 1. Al pulsar cualquier enlace con `data-pixel-transition="true"` (ej. botón
+ *    circular del Navbar, VER TARIFAS.EXE, ← Volver al Portafolio, Elegir plan),
+ *    lee dinámicamente los colores activos en `src/styles/theme.css`.
+ * 2. Llena el 100% del viewport con bloques de píxeles de la paleta del tema.
+ * 3. Al cubrir el 100%, ejecuta `navigate(targetUrl)` respetando `BASE_URL`
+ *    sin parpadeo porque el canvas persiste por encima del intercambio DOM.
+ * 4. Al completarse `astro:page-load`, disuelve los bloques revelando la nueva
+ *    página limpiamente.
+ * ============================================================================
+ */
+---
+
+<div
+  id="pixel-transition-overlay"
+  transition:persist="pixel-transition"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-[9999]"
+>
+  <canvas id="pixel-transition-canvas" class="block h-full w-full"></canvas>
+</div>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  // Evitamos registrar listeners duplicados si el módulo se reevalúa
+  const GLOBAL_KEY = '__tigritoPixelTransitionState';
+
+  if (!(window as any)[GLOBAL_KEY]) {
+    const state = {
+      isRunning: false,
+      waitingForReveal: false,
+      cells: [] as Array<{ x: number; y: number; size: number; color: string }>,
+      safetyTimer: null as number | null,
+    };
+
+    (window as any)[GLOBAL_KEY] = state;
+
+    function getElements() {
+      const overlay = document.getElementById('pixel-transition-overlay');
+      const canvas = document.getElementById('pixel-transition-canvas') as HTMLCanvasElement | null;
+      return { overlay, canvas };
+    }
+
+    /**
+     * Lee los colores actuales directamente de las variables CSS de `:root`
+     * definidas en `src/styles/theme.css`, para que la transición siempre
+     * refleje cualquier cambio de paleta.
+     */
+    function getThemePalette(): string[] {
+      const rootStyles = getComputedStyle(document.documentElement);
+      const read = (name: string, fallback: string) =>
+        rootStyles.getPropertyValue(name).trim() || fallback;
+
+      const mainBg = read('--color-main-bg', '#00A884');
+      const mainPixel = read('--color-main-pixel', '#007A5E');
+      const yellow = read('--color-accent-yellow', '#FFEE00');
+      const red = read('--color-accent-red', '#FF3B1D');
+      const dark = read('--color-navbar-bg', '#000000');
+
+      // Distribución equilibrada y vibrante con los colores principales del tema
+      return [mainBg, mainBg, mainPixel, yellow, yellow, red, dark, dark];
+    }
+
+    /**
+     * Genera la cuadrícula de bloques de píxeles con mezcla orgánica (onda + aleatorio)
+     */
+    function buildCells(width: number, height: number) {
+      const blockSize = width < 640 ? 28 : 38;
+      const cols = Math.ceil(width / blockSize);
+      const rows = Math.ceil(height / blockSize);
+      const palette = getThemePalette();
+
+      const rawCells: Array<{
+        x: number;
+        y: number;
+        size: number;
+        color: string;
+        order: number;
+      }> = [];
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          // Combina progreso diagonal suave con aleatoriedad para sensación retro dinámica
+          const wave = (col / Math.max(cols, 1)) * 0.35 + (row / Math.max(rows, 1)) * 0.25;
+          const order = wave + Math.random() * 0.85;
+          rawCells.push({
+            x: col * blockSize,
+            y: row * blockSize,
+            size: blockSize,
+            color,
+            order,
+          });
+        }
+      }
+
+      rawCells.sort((a, b) => a.order - b.order);
+      return rawCells.map(({ x, y, size, color }) => ({ x, y, size, color }));
+    }
+
+    function clearOverlay() {
+      const { overlay, canvas } = getElements();
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      if (overlay) {
+        overlay.style.pointerEvents = 'none';
+      }
+      if (state.safetyTimer !== null) {
+        window.clearTimeout(state.safetyTimer);
+        state.safetyTimer = null;
+      }
+      state.isRunning = false;
+      state.waitingForReveal = false;
+      state.cells = [];
+    }
+
+    function coverAndNavigate(targetUrl: string) {
+      const { overlay, canvas } = getElements();
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!overlay || !canvas || prefersReducedMotion) {
+        navigate(targetUrl);
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        navigate(targetUrl);
+        return;
+      }
+
+      state.isRunning = true;
+      state.waitingForReveal = false;
+      overlay.style.pointerEvents = 'auto';
+
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      ctx.clearRect(0, 0, width, height);
+
+      const cells = buildCells(width, height);
+      state.cells = cells;
+
+      const total = cells.length;
+      const durationMs = 390;
+      const startTime = performance.now();
+      let drawn = 0;
+
+      // Seguridad por si la navegación se interrumpe
+      state.safetyTimer = window.setTimeout(() => {
+        if (state.isRunning) {
+          clearOverlay();
+        }
+      }, 3200);
+
+      function stepCover(now: number) {
+        if (!ctx) return;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        // Curva acelerada estilo retro
+        const eased = progress < 1 ? 1 - Math.pow(1 - progress, 2.2) : 1;
+        const targetCount = Math.ceil(eased * total);
+
+        while (drawn < targetCount && drawn < total) {
+          const cell = cells[drawn];
+          ctx.fillStyle = cell.color;
+          // +1px evita micro-rendijas subpíxel entre bloques
+          ctx.fillRect(cell.x, cell.y, cell.size + 1, cell.size + 1);
+          drawn++;
+        }
+
+        if (drawn < total) {
+          requestAnimationFrame(stepCover);
+        } else {
+          // Pantalla 100% cubierta: ejecutamos la navegación de Astro sin parpadeo
+          state.waitingForReveal = true;
+          requestAnimationFrame(() => {
+            try {
+              navigate(targetUrl);
+            } catch {
+              window.location.assign(targetUrl);
+            }
+          });
+        }
+      }
+
+      requestAnimationFrame(stepCover);
+    }
+
+    function revealNewPage() {
+      if (!state.waitingForReveal) return;
+      state.waitingForReveal = false;
+
+      const { canvas } = getElements();
+      if (!canvas || state.cells.length === 0) {
+        clearOverlay();
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        clearOverlay();
+        return;
+      }
+
+      // Disolvemos los píxeles en orden inverso para revelar la nueva página
+      const cellsToClear = [...state.cells].reverse();
+      const total = cellsToClear.length;
+      const durationMs = 420;
+      let cleared = 0;
+
+      // Breve pausa de 65ms para que el nuevo DOM y el scroll estén asentados
+      window.setTimeout(() => {
+        const startTime = performance.now();
+
+        function stepReveal(now: number) {
+          if (!ctx) return;
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          const eased = progress < 1 ? Math.pow(progress, 1.45) : 1;
+          const targetCount = Math.ceil(eased * total);
+
+          while (cleared < targetCount && cleared < total) {
+            const cell = cellsToClear[cleared];
+            ctx.clearRect(cell.x, cell.y, cell.size + 1, cell.size + 1);
+            cleared++;
+          }
+
+          if (cleared < total) {
+            requestAnimationFrame(stepReveal);
+          } else {
+            clearOverlay();
+          }
+        }
+
+        requestAnimationFrame(stepReveal);
+      }, 65);
+    }
+
+    // Intercepta clics en enlaces marcados con `data-pixel-transition="true"`
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      const link = target?.closest('a[data-pixel-transition="true"]') as HTMLAnchorElement | null;
+      if (!link) return;
+
+      // Respetar apertura en nueva pestaña con teclas modificadoras
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+
+      const href = link.getAttribute('href');
+      if (!href) return;
+
+      event.preventDefault();
+      if (state.isRunning) return;
+
+      // Si viene desde "Elegir plan" en `/tarifas`, guardamos el tipo de proyecto
+      const planProject = link.dataset.selectPlan;
+      if (planProject) {
+        try {
+          sessionStorage.setItem('tigrito_preselected_project', planProject);
+        } catch {
+          // Ignorar si sessionStorage está restringido
+        }
+      }
+
+      coverAndNavigate(href);
+    });
+
+    // Cuando Astro termina de cargar la nueva página, disuelve la pantalla pixelada
+    document.addEventListener('astro:page-load', () => {
+      if (state.waitingForReveal) {
+        revealNewPage();
+      }
+    });
+  }
+</script>

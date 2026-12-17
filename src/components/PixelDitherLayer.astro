@@ -1,0 +1,29 @@
+---
+/**
+ * Capa de dithering pixelado reutilizable sobre cualquier sección con fondo
+ * `--color-main-bg`. Toda la textura toma su color de `--color-main-pixel`
+ * mediante `mask-image`, por lo que editar `src/styles/theme.css` la actualiza
+ * automáticamente en todo el sitio.
+ */
+interface Props {
+  showBottomBand?: boolean;
+}
+
+const { showBottomBand = true } = Astro.props;
+---
+
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+  <!-- Dithering Bayer denso en el borde superior (debajo del marquee) -->
+  <div class="dither-band-top absolute inset-x-0 top-0 h-28 opacity-95"></div>
+
+  <!-- Bloques orgánicos de píxeles esparcidos (estética de la imagen de referencia) -->
+  <div class="dither-blocks-field absolute inset-0"></div>
+
+  <!-- Ruido fino pixelado con pulso sutil -->
+  <div class="dither-micro-noise absolute inset-0"></div>
+
+  <!-- Dithering denso en el borde inferior antes de la sección blanca -->
+  {showBottomBand && (
+    <div class="dither-band-bottom absolute inset-x-0 bottom-0 h-28 opacity-95"></div>
+  )}
+</div>

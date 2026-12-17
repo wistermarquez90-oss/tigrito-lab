@@ -1,0 +1,271 @@
+---
+import { contactData, siteConfig } from '../data/portfolioData.js';
+import { withBase } from '../utils/paths.js';
+
+const tariffsUrl = withBase('/tarifas/');
+const currentYear = new Date().getFullYear();
+---
+
+<!-- Transición pixelada escalonada entre el verde esmeralda y la sección blanca -->
+<div
+  aria-hidden="true"
+  class="relative h-7 w-full bg-tl-contact-bg overflow-hidden"
+>
+  <div class="dither-edge-to-contact absolute inset-0"></div>
+</div>
+
+<section
+  id="contacto"
+  class="relative w-full bg-tl-contact-bg text-tl-contact-text pt-16 pb-16 sm:pt-24 sm:pb-20"
+>
+  <div class="mx-auto max-w-4xl px-5 sm:px-8">
+    <!-- Detalle audiovisual minimalista superior (código de tiempo + visor REC) -->
+    <div
+      class="mb-6 flex items-center justify-between border-b pb-3 text-[11px] font-pixel uppercase tracking-widest"
+      style="border-color: var(--color-contact-border); color: var(--color-contact-muted);"
+      data-pixel-reveal
+    >
+      <span class="flex items-center gap-2">
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-tl-accent-red animate-pulse"></span>
+        SALA DE EDICIÓN // NUEVO PROYECTO
+      </span>
+      <span class="hidden sm:inline">TC 00:05:24:12</span>
+    </div>
+
+    <!-- Encabezado principal "HAGAMOS ALGO" -->
+    <div class="max-w-2xl" data-pixel-reveal>
+      <h2
+        class="font-display text-4xl sm:text-6xl md:text-[4.2rem] font-black uppercase leading-[0.98] tracking-tight text-tl-contact-text"
+      >
+        {contactData.title}
+      </h2>
+      <p
+        class="mt-4 font-sans text-sm sm:text-base font-medium leading-relaxed"
+        style="color: var(--color-contact-muted);"
+      >
+        {contactData.subtitle}
+      </p>
+    </div>
+
+    <!-- Formulario funcional -->
+    <form
+      id="tigrito-contact-form"
+      data-endpoint={contactData.formEndpoint}
+      data-email={contactData.email}
+      data-whatsapp={contactData.whatsappNumber}
+      class="mt-10 space-y-7"
+      data-pixel-reveal
+    >
+      <!-- Nombre y Correo -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            for="contact-name"
+            class="mb-2 block font-sans text-xs font-extrabold uppercase tracking-wider text-tl-contact-text"
+          >
+            Nombre
+          </label>
+          <input
+            id="contact-name"
+            name="nombre"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder="Tu nombre o marca"
+            class="w-full rounded-lg border-2 bg-transparent px-4 py-3 font-sans text-sm font-medium text-tl-contact-text outline-none transition-colors focus:border-tl-main-bg"
+            style="border-color: var(--color-contact-border);"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-email"
+            class="mb-2 block font-sans text-xs font-extrabold uppercase tracking-wider text-tl-contact-text"
+          >
+            Correo
+          </label>
+          <input
+            id="contact-email"
+            name="correo"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="tu@correo.com"
+            class="w-full rounded-lg border-2 bg-transparent px-4 py-3 font-sans text-sm font-medium text-tl-contact-text outline-none transition-colors focus:border-tl-main-bg"
+            style="border-color: var(--color-contact-border);"
+          />
+        </div>
+      </div>
+
+      <!-- Tipo de proyecto (opciones seleccionables) -->
+      <fieldset id="project-type-fieldset">
+        <legend
+          class="mb-3 block font-sans text-xs font-extrabold uppercase tracking-wider text-tl-contact-text"
+        >
+          Tipo de proyecto
+        </legend>
+
+        <div class="flex flex-wrap gap-2.5">
+          {contactData.projectTypes.map((type, idx) => (
+            <label class="cursor-pointer">
+              <input
+                type="radio"
+                name="tipo_proyecto"
+                value={type}
+                checked={idx === 0}
+                class="peer sr-only"
+              />
+              <span
+                class="project-pill inline-flex items-center gap-1.5 rounded-lg border-2 px-3.5 py-2 font-sans text-xs sm:text-sm font-bold transition-all duration-150 peer-checked:border-tl-navbar-bg peer-checked:bg-tl-accent-yellow peer-checked:text-tl-navbar-bg peer-checked:shadow-[3px_3px_0_var(--color-navbar-bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tl-main-bg hover:border-tl-contact-text"
+                style="border-color: var(--color-contact-border);"
+              >
+                {type}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <!-- Idea / Propuesta -->
+      <div>
+        <label
+          for="contact-idea"
+          class="mb-2 block font-sans text-xs font-extrabold uppercase tracking-wider text-tl-contact-text"
+        >
+          Cuéntame tu idea y te mando la propuesta
+        </label>
+        <textarea
+          id="contact-idea"
+          name="idea"
+          rows="4"
+          required
+          placeholder="Ej. Busco editar 4 episodios de podcast al mes + 12 reels verticales con subtítulos dinámicos..."
+          class="w-full resize-y rounded-lg border-2 bg-transparent px-4 py-3 font-sans text-sm font-medium text-tl-contact-text outline-none transition-colors focus:border-tl-main-bg"
+          style="border-color: var(--color-contact-border);"
+        ></textarea>
+      </div>
+
+      <!-- Botón de envío + estado -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <button
+          id="contact-submit-btn"
+          type="submit"
+          class="pixel-btn inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-lg border-2 border-tl-navbar-bg bg-tl-navbar-bg px-7 py-3.5 font-sans text-sm font-black uppercase tracking-wider text-tl-navbar-text shadow-[4px_4px_0_var(--color-main-bg)] hover:bg-tl-main-bg hover:text-white hover:shadow-[4px_4px_0_var(--color-navbar-bg)]"
+        >
+          <span>Enviar propuesta</span>
+          <span aria-hidden="true" class="font-pixel text-xs">→</span>
+        </button>
+
+        <p
+          class="font-sans text-xs font-medium"
+          style="color: var(--color-contact-muted);"
+        >
+          Respuesta habitual en menos de 24 horas.
+        </p>
+      </div>
+
+      <!-- Panel de confirmación / envío directo (Email & WhatsApp) -->
+      <div
+        id="contact-feedback"
+        hidden
+        role="status"
+        aria-live="polite"
+        class="rounded-xl border-2 border-tl-navbar-bg bg-tl-accent-yellow/25 p-5 text-sm text-tl-contact-text"
+      >
+        <p id="contact-feedback-title" class="font-pixel text-xs uppercase text-tl-navbar-bg"></p>
+        <p id="contact-feedback-body" class="mt-2 font-sans text-sm font-medium"></p>
+        <div id="contact-direct-actions" class="mt-4 flex flex-wrap gap-3"></div>
+      </div>
+    </form>
+
+    <!-- Footer limpio: Redes Sociales y Métodos de Pago (editables desde portfolioData.js) -->
+    <footer
+      class="mt-16 grid grid-cols-1 gap-10 border-t pt-10 sm:grid-cols-2"
+      style="border-color: var(--color-contact-border);"
+      data-pixel-reveal
+    >
+      <!-- Redes Sociales -->
+      <div>
+        <h3 class="font-pixel text-xs uppercase tracking-widest text-tl-contact-text">
+          Redes Sociales
+        </h3>
+        <ul class="mt-4 flex flex-wrap gap-2.5">
+          {contactData.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-sans text-xs font-bold text-tl-contact-text transition-colors hover:border-tl-navbar-bg hover:bg-tl-accent-yellow"
+                style="border-color: var(--color-contact-border);"
+              >
+                <span>{social.name}</span>
+                <span class="opacity-60 font-medium">{social.handle}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Métodos de Pago -->
+      <div>
+        <h3 class="font-pixel text-xs uppercase tracking-widest text-tl-contact-text">
+          Métodos de Pago
+        </h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {contactData.paymentMethods.map((method) => (
+            <li
+              title={method.detail}
+              class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-sans text-xs font-semibold text-tl-contact-text"
+              style="border-color: var(--color-contact-border);"
+            >
+              <span class="inline-block h-1.5 w-1.5 bg-tl-main-bg"></span>
+              <span>{method.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+
+    <!-- ==================================================================== -->
+    <!-- BOTÓN DESTACADO DE TRANSICIÓN PIXELADA A LA PÁGINA DE TARIFAS        -->
+    <!-- ==================================================================== -->
+    <div
+      class="mt-14 flex flex-col items-center justify-between gap-5 rounded-2xl border-2 border-tl-navbar-bg p-6 sm:flex-row sm:p-8"
+      style="background: linear-gradient(135deg, color-mix(in srgb, var(--color-main-bg) 10%, var(--color-contact-bg)) 0%, var(--color-contact-bg) 100%);"
+      data-pixel-reveal
+    >
+      <div class="text-center sm:text-left">
+        <p class="font-pixel text-[11px] uppercase tracking-widest text-tl-accent-red">
+          // CONSULTA PACKS Y PRECIOS BASE
+        </p>
+        <p class="mt-1 font-display text-2xl sm:text-3xl font-black tracking-tight text-tl-contact-text">
+          ¿Quieres ver los planes de edición?
+        </p>
+      </div>
+
+      <a
+        href={tariffsUrl}
+        data-pixel-transition="true"
+        class="pixel-btn inline-flex shrink-0 items-center gap-3 border-[3px] border-tl-navbar-bg bg-tl-accent-yellow px-6 py-3.5 font-pixel text-xs sm:text-sm font-bold uppercase tracking-wider text-tl-navbar-bg shadow-[5px_5px_0_var(--color-navbar-bg)] hover:bg-tl-accent-red hover:text-white hover:shadow-[5px_5px_0_var(--color-main-bg)]"
+      >
+        <span class="inline-block h-2.5 w-2.5 bg-current animate-pulse"></span>
+        <span>VER TARIFAS.EXE</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- Créditos mínimos -->
+    <div
+      class="mt-10 flex flex-col items-center justify-between gap-2 text-center font-sans text-xs sm:flex-row"
+      style="color: var(--color-contact-muted);"
+    >
+      <p>
+        © {currentYear} <strong class="text-tl-contact-text">{siteConfig.brandTitle}</strong> ({siteConfig.brandAuthor}) — Carlos Padilla.
+      </p>
+      <p class="font-pixel text-[10px] uppercase tracking-wider">
+        MADE IN VENEZUELA • PARA EL MUNDO HISPANOHABLANTE
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,299 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Marquee from '../components/Marquee.astro';
+import PixelDitherLayer from '../components/PixelDitherLayer.astro';
+import { pricingData, contactData, siteConfig } from '../data/portfolioData.js';
+import { withBase } from '../utils/paths.js';
+
+const homeUrl = withBase('/');
+const contactBackUrl = withBase('/#contacto');
+const currentYear = new Date().getFullYear();
+
+const pricingMarqueeItems = [
+  'TARIFAS.EXE',
+  'PODCASTS',
+  'REELS & VERTICALES',
+  'VLOGS',
+  'VSL Y CLASES',
+];
+---
+
+<BaseLayout
+  title={`Tarifas — ${siteConfig.brandTitle} (${siteConfig.brandAuthor})`}
+  description="Planes y tarifas de edición audiovisual de Carlos Padilla (Tigrito LAB): Podcasts, Reels/Verticales, Vlogs y VSL/Clases."
+>
+  <Navbar isPricingPage={true} />
+
+  <main>
+    <!-- Cinta divisoria azul eléctrico manteniendo la identidad visual -->
+    <Marquee items={pricingMarqueeItems} />
+
+    <!-- Bloque principal verde esmeralda con dithering pixelado -->
+    <section class="relative w-full overflow-hidden bg-tl-main-bg text-tl-main-text">
+      <PixelDitherLayer />
+
+      <div class="relative z-10 mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8 sm:pt-14 sm:pb-24">
+        <!-- Botón superior "← Volver al Portafolio" con transición pixelada de regreso -->
+        <div class="flex flex-wrap items-center justify-between gap-4" data-pixel-reveal>
+          <a
+            href={homeUrl}
+            data-pixel-transition="true"
+            class="pixel-btn inline-flex items-center gap-2.5 border-2 border-tl-navbar-bg bg-tl-accent-yellow px-4 py-2.5 font-pixel text-xs uppercase tracking-wider text-tl-navbar-bg shadow-[4px_4px_0_var(--color-navbar-bg)] hover:bg-white hover:text-tl-navbar-bg"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Volver al Portafolio</span>
+          </a>
+
+          <span class="border-2 border-white/60 bg-black/30 px-3 py-1.5 font-pixel text-[10px] uppercase tracking-widest text-tl-accent-yellow">
+            {pricingData.badge}
+          </span>
+        </div>
+
+        <!-- Encabezado de Tarifas -->
+        <div class="mt-10 text-center" data-pixel-reveal>
+          <h1
+            class="font-display text-5xl sm:text-7xl md:text-[5.5rem] font-black leading-[0.95] tracking-[-0.03em] text-tl-accent-red drop-shadow-[0_3px_0_rgba(0,0,0,0.22)]"
+          >
+            {pricingData.title}
+          </h1>
+          <p class="mx-auto mt-4 max-w-2xl font-sans text-sm sm:text-base md:text-lg font-bold leading-relaxed text-white/95">
+            {pricingData.subtitle}
+          </p>
+        </div>
+
+        <!-- Grid de tarjetas de planes editables desde portfolioData.js -->
+        <div class="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2">
+          {pricingData.plans.map((plan) => (
+            <article
+              data-pixel-reveal
+              class:list={[
+                'relative flex flex-col overflow-hidden rounded-2xl border-[3px] transition-transform duration-150 hover:-translate-y-1',
+                plan.featured
+                  ? 'border-tl-accent-yellow bg-tl-navbar-bg text-white shadow-[7px_7px_0_var(--color-accent-red)]'
+                  : 'border-tl-navbar-bg bg-white text-tl-contact-text shadow-[6px_6px_0_var(--color-navbar-bg)]',
+              ]}
+            >
+              <!-- Barra superior estilo ventana retro OS (.EXE) -->
+              <div
+                class:list={[
+                  'flex items-center justify-between border-b-2 px-4 py-2.5',
+                  plan.featured
+                    ? 'border-tl-accent-yellow/40 bg-tl-accent-yellow text-tl-navbar-bg'
+                    : 'border-tl-navbar-bg bg-tl-navbar-bg text-white',
+                ]}
+              >
+                <span class="font-pixel text-[11px] font-bold uppercase tracking-wider">
+                  {plan.code}
+                </span>
+
+                <div class="flex items-center gap-2">
+                  {plan.badge && (
+                    <span class="bg-tl-accent-red px-2 py-0.5 font-pixel text-[9px] uppercase text-white">
+                      {plan.badge}
+                    </span>
+                  )}
+                  <span aria-hidden="true" class="flex items-center gap-1 font-pixel text-[10px] opacity-80">
+                    <span>_</span>
+                    <span>□</span>
+                    <span>×</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Cuerpo de la tarjeta -->
+              <div class="flex flex-1 flex-col p-6 sm:p-7">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2
+                      class:list={[
+                        'font-display text-3xl sm:text-4xl font-black tracking-tight',
+                        plan.featured ? 'text-tl-accent-yellow' : 'text-tl-contact-text',
+                      ]}
+                    >
+                      {plan.name}
+                    </h2>
+                    <p
+                      class:list={[
+                        'mt-1.5 font-sans text-xs sm:text-sm font-semibold leading-snug',
+                        plan.featured ? 'text-white/80' : 'text-neutral-600',
+                      ]}
+                    >
+                      {plan.tagline}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Precio editable + tiempo de entrega -->
+                <div
+                  class:list={[
+                    'mt-5 flex flex-wrap items-baseline justify-between gap-2 border-y-2 border-dashed py-4',
+                    plan.featured ? 'border-white/25' : 'border-neutral-200',
+                  ]}
+                >
+                  <div class="flex items-baseline gap-1.5">
+                    <span
+                      class:list={[
+                        'font-display text-4xl sm:text-5xl font-black tracking-tight',
+                        plan.featured ? 'text-white' : 'text-tl-accent-red',
+                      ]}
+                    >
+                      {plan.price}
+                    </span>
+                    <span
+                      class:list={[
+                        'font-sans text-xs sm:text-sm font-bold',
+                        plan.featured ? 'text-white/75' : 'text-neutral-500',
+                      ]}
+                    >
+                      {plan.priceUnit}
+                    </span>
+                  </div>
+
+                  <span
+                    class:list={[
+                      'rounded px-2 py-1 font-pixel text-[10px] uppercase',
+                      plan.featured
+                        ? 'bg-white/10 text-tl-accent-yellow'
+                        : 'bg-tl-main-bg/15 text-tl-main-pixel',
+                    ]}
+                  >
+                    {plan.turnaround}
+                  </span>
+                </div>
+
+                <!-- Entregables -->
+                <ul class="mt-5 flex-1 space-y-2.5">
+                  {plan.deliverables.map((item) => (
+                    <li class="flex items-start gap-2.5 font-sans text-sm font-semibold leading-snug">
+                      <span
+                        aria-hidden="true"
+                        class:list={[
+                          'mt-1.5 inline-block h-2.5 w-2.5 shrink-0',
+                          plan.featured ? 'bg-tl-accent-yellow' : 'bg-tl-main-bg',
+                        ]}
+                      ></span>
+                      <span class={plan.featured ? 'text-white/95' : 'text-neutral-800'}>
+                        {item}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <!-- Botón "Elegir plan" -> vuelve con transición pixelada a /#contacto preseleccionando el proyecto -->
+                <div class="mt-7">
+                  <a
+                    href={contactBackUrl}
+                    data-pixel-transition="true"
+                    data-select-plan={plan.projectType}
+                    class:list={[
+                      'pixel-btn flex w-full items-center justify-center gap-2 rounded-lg border-2 px-5 py-3.5 font-pixel text-xs uppercase tracking-wider',
+                      plan.featured
+                        ? 'border-tl-accent-yellow bg-tl-accent-yellow text-tl-navbar-bg shadow-[4px_4px_0_var(--color-accent-red)] hover:bg-tl-accent-red hover:border-white hover:text-white'
+                        : 'border-tl-navbar-bg bg-tl-navbar-bg text-white shadow-[4px_4px_0_var(--color-main-bg)] hover:bg-tl-accent-yellow hover:text-tl-navbar-bg',
+                    ]}
+                  >
+                    <span>Elegir plan</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <!-- Nota para paquetes personalizados -->
+        <div
+          class="mt-10 rounded-xl border-2 border-white/60 bg-black/25 p-5 text-center backdrop-blur-[2px]"
+          data-pixel-reveal
+        >
+          <p class="font-sans text-sm sm:text-base font-bold text-white">
+            {pricingData.note}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transición escalonada pixelada hacia sección blanca inferior -->
+    <div aria-hidden="true" class="relative h-7 w-full bg-tl-contact-bg overflow-hidden">
+      <div class="dither-edge-to-contact absolute inset-0"></div>
+    </div>
+
+    <!-- Sección blanca de flujo de trabajo + métodos de pago + botón de regreso -->
+    <section class="w-full bg-tl-contact-bg text-tl-contact-text py-16 sm:py-20">
+      <div class="mx-auto max-w-5xl px-5 sm:px-8">
+        <div class="text-center" data-pixel-reveal>
+          <p class="font-pixel text-[11px] uppercase tracking-widest text-tl-accent-red">
+            // FLUJO DE TRABAJO
+          </p>
+          <h2 class="mt-2 font-display text-3xl sm:text-5xl font-black tracking-tight text-tl-contact-text">
+            Cómo trabajamos
+          </h2>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
+          {pricingData.workflowSteps.map((item) => (
+            <div
+              data-pixel-reveal
+              class="rounded-xl border-2 p-6"
+              style="border-color: var(--color-contact-border);"
+            >
+              <span class="inline-block bg-tl-accent-yellow px-2.5 py-1 font-pixel text-xs font-bold text-tl-navbar-bg">
+                STEP {item.step}
+              </span>
+              <h3 class="mt-3 font-display text-2xl font-black text-tl-contact-text">
+                {item.title}
+              </h3>
+              <p
+                class="mt-2 font-sans text-sm font-medium leading-relaxed"
+                style="color: var(--color-contact-muted);"
+              >
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Métodos de pago + Volver al portafolio -->
+        <div
+          class="mt-12 flex flex-col items-center justify-between gap-6 border-t pt-10 sm:flex-row"
+          style="border-color: var(--color-contact-border);"
+          data-pixel-reveal
+        >
+          <div>
+            <p class="font-pixel text-[10px] uppercase tracking-widest text-tl-contact-text">
+              Métodos de pago aceptados
+            </p>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              {contactData.paymentMethods.map((method) => (
+                <span
+                  class="inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-sans text-xs font-semibold"
+                  style="border-color: var(--color-contact-border);"
+                >
+                  <span class="inline-block h-1.5 w-1.5 bg-tl-main-bg"></span>
+                  {method.name}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <a
+            href={homeUrl}
+            data-pixel-transition="true"
+            class="pixel-btn inline-flex shrink-0 items-center gap-2.5 border-2 border-tl-navbar-bg bg-tl-navbar-bg px-5 py-3 font-pixel text-xs uppercase tracking-wider text-white shadow-[4px_4px_0_var(--color-accent-yellow)] hover:bg-tl-main-bg"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Volver al Portafolio</span>
+          </a>
+        </div>
+
+        <p
+          class="mt-10 text-center font-sans text-xs"
+          style="color: var(--color-contact-muted);"
+        >
+          © {currentYear} <strong class="text-tl-contact-text">{siteConfig.brandTitle}</strong> ({siteConfig.brandAuthor}) — Carlos Padilla.
+        </p>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

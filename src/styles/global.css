@@ -1,0 +1,291 @@
+/* ============================================================================
+ * ESTILOS GLOBALES + TAILWIND CSS v4 — TIGRITO LAB
+ * ============================================================================ */
+
+@import "tailwindcss";
+@import "./theme.css";
+
+/**
+ * Conexión de variables de `src/styles/theme.css` con Tailwind CSS v4.
+ * Usa `bg-tl-main-bg`, `text-tl-accent-red`, `bg-tl-accent-yellow`, etc.
+ * Gracias a `@theme inline`, Tailwind emite `var(--color-...)` directamente,
+ * así que cualquier cambio en `theme.css` se refleja en tiempo real.
+ */
+@theme inline {
+  --color-tl-navbar-bg: var(--color-navbar-bg);
+  --color-tl-navbar-text: var(--color-navbar-text);
+  --color-tl-marquee-bg: var(--color-marquee-bg);
+  --color-tl-marquee-text: var(--color-marquee-text);
+  --color-tl-main-bg: var(--color-main-bg);
+  --color-tl-main-pixel: var(--color-main-pixel);
+  --color-tl-main-text: var(--color-main-text);
+  --color-tl-accent-yellow: var(--color-accent-yellow);
+  --color-tl-accent-red: var(--color-accent-red);
+  --color-tl-contact-bg: var(--color-contact-bg);
+  --color-tl-contact-text: var(--color-contact-text);
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+}
+
+/* ============================================================================
+ * BASE & SCROLL SUAVE
+ * ============================================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-navbar-bg);
+    color: var(--color-main-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-main-bg);
+  }
+
+  /* Evita parpadeos de la transición nativa de Astro mientras corre el canvas pixelado */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+/* ============================================================================
+ * EFECTOS PIXEL ART & DITHERING (100% DINÁMICOS CON VARIABLES CSS)
+ * ============================================================================ */
+
+/* Imagen con renderizado nítido pixelado */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Sombra editorial dura estilo Y2K / Webcore para el título del Hero */
+.hero-title-shadow {
+  text-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.45),
+    0 8px 22px rgba(0, 0, 0, 0.35),
+    2px 2px 0 rgba(0, 40, 90, 0.35);
+}
+
+.hero-sub-shadow {
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.55),
+    1px 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+ * CINTA INFINITA (MARQUEE AZUL ELÉCTRICO) CON BORDES PUNTEADOS PIXELADOS
+ * ============================================================================ */
+.marquee-pixel-dots {
+  height: 5px;
+  width: 100%;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-marquee-text) 0px,
+    var(--color-marquee-text) 5px,
+    transparent 5px,
+    transparent 11px
+  );
+  animation: pixel-dots-shift 1.2s steps(2, end) infinite;
+}
+
+@keyframes pixel-dots-shift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 11px 0;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ============================================================================
+ * PATRONES DE DITHERING PIXELADO EN EL FONDO VERDE (USA --color-main-pixel)
+ * Usamos CSS `mask-image` sobre `background-color: var(--color-main-pixel)`
+ * para que al editar theme.css el dithering cambie de color automáticamente.
+ * ============================================================================ */
+
+/* Capa 1: Dithering tipo Bayer denso en el borde superior e inferior */
+.dither-band-top {
+  background-color: var(--color-main-pixel);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='40' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='48' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='48' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='40' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='48' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='48' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 96px 96px;
+  mask-size: 96px 96px;
+}
+
+.dither-band-bottom {
+  background-color: var(--color-main-pixel);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect x='0' y='56' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='24' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='48' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='48' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Crect x='0' y='56' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='24' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='48' y='48' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='40' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='24' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='32' width='8' height='8' fill='%23000'/%3E%3Crect x='16' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='48' y='24' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 96px 96px;
+}
+
+/* Capa 2: Bloques orgánicos pixelados repartidos por el fondo verde (como en la referencia) */
+.dither-blocks-field {
+  background-color: var(--color-main-pixel);
+  opacity: 0.65;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Crect x='16' y='16' width='16' height='16' fill='%23000'/%3E%3Crect x='32' y='32' width='32' height='16' fill='%23000'/%3E%3Crect x='16' y='48' width='16' height='32' fill='%23000'/%3E%3Crect x='48' y='64' width='16' height='16' fill='%23000'/%3E%3Crect x='144' y='16' width='32' height='16' fill='%23000'/%3E%3Crect x='160' y='32' width='16' height='32' fill='%23000'/%3E%3Crect x='192' y='48' width='16' height='16' fill='%23000'/%3E%3Crect x='96' y='96' width='32' height='32' fill='%23000'/%3E%3Crect x='128' y='112' width='16' height='16' fill='%23000'/%3E%3Crect x='80' y='128' width='16' height='16' fill='%23000'/%3E%3Crect x='176' y='144' width='32' height='16' fill='%23000'/%3E%3Crect x='192' y='160' width='16' height='32' fill='%23000'/%3E%3Crect x='208' y='176' width='16' height='16' fill='%23000'/%3E%3Crect x='16' y='176' width='32' height='32' fill='%23000'/%3E%3Crect x='48' y='192' width='16' height='16' fill='%23000'/%3E%3Crect x='112' y='208' width='16' height='16' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Crect x='16' y='16' width='16' height='16' fill='%23000'/%3E%3Crect x='32' y='32' width='32' height='16' fill='%23000'/%3E%3Crect x='16' y='48' width='16' height='32' fill='%23000'/%3E%3Crect x='48' y='64' width='16' height='16' fill='%23000'/%3E%3Crect x='144' y='16' width='32' height='16' fill='%23000'/%3E%3Crect x='160' y='32' width='16' height='32' fill='%23000'/%3E%3Crect x='192' y='48' width='16' height='16' fill='%23000'/%3E%3Crect x='96' y='96' width='32' height='32' fill='%23000'/%3E%3Crect x='128' y='112' width='16' height='16' fill='%23000'/%3E%3Crect x='80' y='128' width='16' height='16' fill='%23000'/%3E%3Crect x='176' y='144' width='32' height='16' fill='%23000'/%3E%3Crect x='192' y='160' width='16' height='32' fill='%23000'/%3E%3Crect x='208' y='176' width='16' height='16' fill='%23000'/%3E%3Crect x='16' y='176' width='32' height='32' fill='%23000'/%3E%3Crect x='48' y='192' width='16' height='16' fill='%23000'/%3E%3Crect x='112' y='208' width='16' height='16' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 280px 280px;
+  mask-size: 280px 280px;
+}
+
+/* Capa 3: Ruido fino pixelado que pulsa suavemente */
+.dither-micro-noise {
+  background-color: var(--color-main-pixel);
+  opacity: 0.35;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='4' height='4' fill='%23000'/%3E%3Crect x='8' y='4' width='4' height='4' fill='%23000'/%3E%3Crect x='4' y='12' width='4' height='4' fill='%23000'/%3E%3Crect x='12' y='8' width='4' height='4' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='4' height='4' fill='%23000'/%3E%3Crect x='8' y='4' width='4' height='4' fill='%23000'/%3E%3Crect x='4' y='12' width='4' height='4' fill='%23000'/%3E%3Crect x='12' y='8' width='4' height='4' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  animation: pixel-pulse 6s steps(3, end) infinite alternate;
+}
+
+@keyframes pixel-pulse {
+  0% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0.42;
+  }
+}
+
+/* Borde escalonado pixelado entre el fondo verde principal y la sección blanca */
+.dither-edge-to-contact {
+  background-color: var(--color-main-bg);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='28' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='24' y='8' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='16' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='28' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='64' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='24' y='8' width='8' height='8' fill='%23000'/%3E%3Crect x='40' y='8' width='16' height='8' fill='%23000'/%3E%3Crect x='8' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='32' y='16' width='8' height='8' fill='%23000'/%3E%3Crect x='56' y='16' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+
+/* ============================================================================
+ * ANIMACIONES DE APARICIÓN PIXELADA AL HACER SCROLL
+ * ============================================================================ */
+[data-pixel-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: contrast(1.1);
+  transition:
+    opacity 0.42s steps(5, end),
+    transform 0.42s steps(5, end),
+    filter 0.42s steps(4, end);
+}
+
+[data-pixel-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  filter: none;
+}
+
+/* Micro-interacción pixelada para botones y bloques retro */
+.pixel-btn {
+  position: relative;
+  transition:
+    transform 120ms steps(2, end),
+    box-shadow 120ms steps(2, end),
+    background-color 140ms steps(2, end),
+    color 140ms steps(2, end);
+}
+
+.pixel-btn:hover {
+  transform: translate(-2px, -2px);
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+}
+
+/* Bloques amarillos de Skiiills.exe */
+.skill-tile {
+  background-color: var(--color-accent-yellow);
+  color: var(--color-main-bg);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-main-pixel) 95%, #000000 20%);
+  transition:
+    transform 140ms steps(2, end),
+    box-shadow 140ms steps(2, end);
+}
+
+.skill-tile:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow:
+    3px 5px 0 var(--color-navbar-bg),
+    -2px -2px 0 var(--color-accent-red);
+}
+
+/* Estrellas flotantes del marco del avatar */
+@keyframes star-pixel-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--star-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-3px) rotate(calc(var(--star-rot, 0deg) + 8deg));
+  }
+}
+
+.avatar-star {
+  animation: star-pixel-bob 3.2s steps(3, end) infinite;
+}
+
+/* Destello cuando un video o plan preselecciona el tipo de proyecto */
+@keyframes pixel-highlight-flash {
+  0%, 100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  35%, 70% {
+    box-shadow: 0 0 0 4px var(--color-accent-yellow), 0 0 0 7px var(--color-accent-red);
+  }
+}
+
+.contact-preselected-flash {
+  animation: pixel-highlight-flash 0.9s steps(3, end) 1;
+}
+
+/* Respeto por preferencias de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .marquee-pixel-dots,
+  .dither-micro-noise,
+  .avatar-star {
+    animation: none !important;
+  }
+
+  [data-pixel-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,345 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { siteConfig } from '../data/portfolioData.js';
+import { withBase } from '../utils/paths.js';
+import PixelTransition from '../components/PixelTransition.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = siteConfig.metaTitle,
+  description = siteConfig.metaDescription,
+} = Astro.props;
+
+const faviconUrl = withBase('/favicon.svg');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href={faviconUrl} />
+    <title>{title}</title>
+
+    <!-- Tipografías exactas estilo Editorial Y2K + Geometric Sans + Pixel Accent -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Astro ClientRouter (View Transitions) para transiciones sin parpadeo -->
+    <ClientRouter />
+  </head>
+
+  <body class="min-h-screen antialiased selection:bg-tl-accent-yellow selection:text-tl-navbar-bg">
+    <slot />
+
+    <!-- Transición pixelada a pantalla completa persistente entre páginas -->
+    <PixelTransition />
+
+    <!-- Orquestador global de interacciones (compatible con astro:page-load) -->
+    <script>
+      function initPixelReveal() {
+        const targets = document.querySelectorAll<HTMLElement>('[data-pixel-reveal]');
+        if (targets.length === 0) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-revealed'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.08,
+            rootMargin: '0px 0px -24px 0px',
+          }
+        );
+
+        targets.forEach((el) => {
+          if (!el.classList.contains('is-revealed')) {
+            observer.observe(el);
+          }
+        });
+      }
+
+      function selectContactProject(projectType: string, shouldScroll = true) {
+        const form = document.getElementById('tigrito-contact-form');
+        const contactSection = document.getElementById('contacto');
+        if (!form || !projectType) return;
+
+        const radios = form.querySelectorAll<HTMLInputElement>('input[name="tipo_proyecto"]');
+        let matchedLabel: HTMLElement | null = null;
+
+        radios.forEach((radio) => {
+          if (radio.value.toLowerCase() === projectType.toLowerCase()) {
+            radio.checked = true;
+            matchedLabel = radio.nextElementSibling as HTMLElement | null;
+          }
+        });
+
+        if (shouldScroll && contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        if (matchedLabel) {
+          const pill = matchedLabel as HTMLElement;
+          pill.classList.remove('contact-preselected-flash');
+          // Forzar reflow para reiniciar la animación pixelada
+          void pill.offsetWidth;
+          pill.classList.add('contact-preselected-flash');
+        }
+      }
+
+      function initVideoEmbeds() {
+        const triggers = document.querySelectorAll<HTMLButtonElement>('[data-embed-trigger]');
+        triggers.forEach((btn) => {
+          if (btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+
+          btn.addEventListener('click', () => {
+            const src = btn.dataset.embedSrc;
+            const title = btn.dataset.embedTitle || 'Reproductor de video';
+            if (!src) return;
+
+            const iframe = document.createElement('iframe');
+            iframe.src = src;
+            iframe.title = title;
+            iframe.className = 'h-full w-full border-0';
+            iframe.allow =
+              'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+            iframe.allowFullscreen = true;
+
+            btn.replaceWith(iframe);
+          });
+        });
+      }
+
+      function initPortfolioFilters() {
+        const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-portfolio-filter]');
+        const grid = document.getElementById('horizontal-videos-grid');
+        if (filterButtons.length === 0 || !grid) return;
+
+        const cards = grid.querySelectorAll<HTMLElement>('.portfolio-card');
+
+        filterButtons.forEach((btn) => {
+          if (btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+
+          btn.addEventListener('click', () => {
+            const filter = btn.dataset.portfolioFilter || 'all';
+
+            filterButtons.forEach((other) => {
+              const isActive = other === btn;
+              other.setAttribute('aria-pressed', String(isActive));
+              if (isActive) {
+                other.classList.remove('border-white/60', 'bg-black/25', 'text-white');
+                other.classList.add(
+                  'border-white',
+                  'bg-tl-accent-yellow',
+                  'text-tl-navbar-bg',
+                  'shadow-[2px_2px_0_#000000]'
+                );
+              } else {
+                other.classList.remove(
+                  'border-white',
+                  'bg-tl-accent-yellow',
+                  'text-tl-navbar-bg',
+                  'shadow-[2px_2px_0_#000000]'
+                );
+                other.classList.add('border-white/60', 'bg-black/25', 'text-white');
+              }
+            });
+
+            cards.forEach((card) => {
+              const group = card.dataset.videoGroup || '';
+              const show = filter === 'all' || group === filter;
+              card.style.display = show ? '' : 'none';
+            });
+          });
+        });
+      }
+
+      function initProjectSelectors() {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-select-project]');
+        buttons.forEach((btn) => {
+          if (btn.dataset.bound === 'true') return;
+          btn.dataset.bound = 'true';
+
+          btn.addEventListener('click', () => {
+            const projectType = btn.dataset.selectProject || 'Otro';
+            selectContactProject(projectType, true);
+          });
+        });
+
+        // Verificar si el usuario llegó desde "Elegir plan" en `/tarifas`
+        let storedProject = '';
+        try {
+          storedProject = sessionStorage.getItem('tigrito_preselected_project') || '';
+          if (storedProject) {
+            sessionStorage.removeItem('tigrito_preselected_project');
+          }
+        } catch {
+          storedProject = '';
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const queryProject = params.get('proyecto') || '';
+        const incoming = storedProject || queryProject;
+
+        if (incoming && document.getElementById('tigrito-contact-form')) {
+          // Esperamos a que se disuelva la transición pixelada para que el destello sea visible
+          const delayMs = storedProject ? 540 : 180;
+          window.setTimeout(() => {
+            selectContactProject(incoming, true);
+          }, delayMs);
+        }
+      }
+
+      function initContactForm() {
+        const form = document.getElementById('tigrito-contact-form') as HTMLFormElement | null;
+        if (!form || form.dataset.bound === 'true') return;
+        form.dataset.bound = 'true';
+
+        const submitBtn = document.getElementById('contact-submit-btn') as HTMLButtonElement | null;
+        const feedback = document.getElementById('contact-feedback');
+        const feedbackTitle = document.getElementById('contact-feedback-title');
+        const feedbackBody = document.getElementById('contact-feedback-body');
+        const directActions = document.getElementById('contact-direct-actions');
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const formData = new FormData(form);
+
+          const nombre = String(formData.get('nombre') || '').trim();
+          const correo = String(formData.get('correo') || '').trim();
+          const tipoProyecto = String(formData.get('tipo_proyecto') || 'Otro').trim();
+          const idea = String(formData.get('idea') || '').trim();
+
+          const endpoint = (form.dataset.endpoint || '').trim();
+          const targetEmail = (form.dataset.email || 'hola@tigritolabb.com').trim();
+          const whatsapp = (form.dataset.whatsapp || '').replace(/\D/g, '');
+
+          const subject = `[Tigrito LAB] Nueva propuesta — ${tipoProyecto} (${nombre})`;
+          const messageBody = [
+            `Hola Carlos! Te escribo desde el portafolio de Tigrito LAB.`,
+            ``,
+            `• Nombre: ${nombre}`,
+            `• Correo: ${correo}`,
+            `• Tipo de proyecto: ${tipoProyecto}`,
+            `• Idea / Propuesta:`,
+            idea,
+          ].join('\n');
+
+          if (endpoint) {
+            // Modo Formspree / Web3Forms configurado
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'ENVIANDO...';
+            }
+
+            try {
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                body: formData,
+                headers: { Accept: 'application/json' },
+              });
+
+              if (!res.ok) throw new Error('Error al enviar');
+
+              if (feedback && feedbackTitle && feedbackBody && directActions) {
+                feedbackTitle.textContent = '✓ MENSAJE RECIBIDO EN SALA DE EDICIÓN';
+                feedbackBody.textContent = `Gracias ${nombre}. Ya tengo tu solicitud de "${tipoProyecto}" y te responderé muy pronto a ${correo}.`;
+                directActions.innerHTML = '';
+                feedback.hidden = false;
+              }
+              form.reset();
+            } catch {
+              if (feedback && feedbackTitle && feedbackBody && directActions) {
+                feedbackTitle.textContent = '! NO SE PUDO ENVIAR AUTOMÁTICAMENTE';
+                feedbackBody.textContent =
+                  'Hubo un problema de conexión con el servidor de correo. Puedes enviarme tu mensaje con un clic abajo:';
+                directActions.innerHTML = '';
+                appendDirectLinks(directActions, targetEmail, whatsapp, subject, messageBody);
+                feedback.hidden = false;
+              }
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML =
+                  '<span>Enviar propuesta</span><span aria-hidden="true" class="font-pixel text-xs">→</span>';
+              }
+            }
+          } else {
+            // Modo estático listo para GitHub Pages (sin backend requerido)
+            if (feedback && feedbackTitle && feedbackBody && directActions) {
+              feedbackTitle.textContent = '✓ PROPUESTA PREPARADA PARA ENVIAR';
+              feedbackBody.textContent = `¡Listo, ${nombre}! Tu solicitud de "${tipoProyecto}" está armada. Elige cómo quieres enviármela ahora mismo:`;
+              directActions.innerHTML = '';
+              appendDirectLinks(directActions, targetEmail, whatsapp, subject, messageBody);
+              feedback.hidden = false;
+              feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        });
+      }
+
+      function appendDirectLinks(
+        container: HTMLElement,
+        email: string,
+        whatsapp: string,
+        subject: string,
+        body: string
+      ) {
+        const mailLink = document.createElement('a');
+        mailLink.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(
+          subject
+        )}&body=${encodeURIComponent(body)}`;
+        mailLink.className =
+          'inline-flex items-center gap-2 rounded-md border-2 border-tl-navbar-bg bg-tl-navbar-bg px-4 py-2 font-pixel text-[11px] uppercase text-white hover:bg-tl-main-bg';
+        mailLink.textContent = 'Enviar por Correo ✉';
+        container.appendChild(mailLink);
+
+        if (whatsapp) {
+          const waLink = document.createElement('a');
+          waLink.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(body)}`;
+          waLink.target = '_blank';
+          waLink.rel = 'noopener noreferrer';
+          waLink.className =
+            'inline-flex items-center gap-2 rounded-md border-2 border-tl-navbar-bg bg-tl-accent-yellow px-4 py-2 font-pixel text-[11px] uppercase text-tl-navbar-bg hover:bg-tl-accent-red hover:text-white';
+          waLink.textContent = 'Enviar por WhatsApp ↗';
+          container.appendChild(waLink);
+        }
+      }
+
+      function bootPage() {
+        initPixelReveal();
+        initVideoEmbeds();
+        initPortfolioFilters();
+        initProjectSelectors();
+        initContactForm();
+      }
+
+      // Se ejecuta en la carga inicial y en cada navegación con Astro ClientRouter
+      document.addEventListener('astro:page-load', bootPage);
+    </script>
+  </body>
+</html>

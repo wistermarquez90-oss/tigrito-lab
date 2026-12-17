@@ -1,0 +1,66 @@
+---
+import { withBase } from '../utils/paths.js';
+
+interface Props {
+  isPricingPage?: boolean;
+}
+
+const { isPricingPage = false } = Astro.props;
+const homeUrl = withBase('/');
+const inicioHref = isPricingPage ? homeUrl : '#inicio';
+const contactUrl = isPricingPage ? withBase('/#contacto') : '#contacto';
+const tariffsUrl = withBase('/tarifas/');
+---
+
+<header
+  class="sticky top-0 z-40 w-full bg-tl-navbar-bg text-tl-navbar-text border-b border-white/10"
+>
+  <nav
+    aria-label="Navegación principal"
+    class="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between px-4 sm:px-8"
+  >
+    <!-- Izquierda: Inicio y trabajemos juntos (exacto a la referencia) -->
+    <div class="flex items-center gap-6 sm:gap-9">
+      <a
+        href={inicioHref}
+        data-pixel-transition={isPricingPage ? 'true' : undefined}
+        class="font-display text-lg sm:text-[1.35rem] font-extrabold tracking-tight text-tl-navbar-text transition-colors duration-150 hover:text-tl-accent-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tl-accent-yellow"
+      >
+        Inicio
+      </a>
+
+      <a
+        href={contactUrl}
+        data-pixel-transition={isPricingPage ? 'true' : undefined}
+        class="font-display text-lg sm:text-[1.35rem] font-extrabold tracking-tight text-tl-navbar-text transition-colors duration-150 hover:text-tl-accent-yellow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tl-accent-yellow"
+      >
+        trabajemos juntos
+      </a>
+    </div>
+
+    <!-- Derecha: Botón circular blanco (acceso directo a Tarifas con transición pixelada) -->
+    <div class="relative flex items-center">
+      <a
+        href={isPricingPage ? homeUrl : tariffsUrl}
+        data-pixel-transition="true"
+        aria-label={isPricingPage ? 'Volver al Portafolio' : 'Ir a la página de Tarifas'}
+        title={isPricingPage ? 'Volver al Portafolio' : 'Ver Tarifas.exe'}
+        class="group relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-tl-navbar-text transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tl-accent-yellow"
+      >
+        <!-- Anillo retro sutil al hacer hover -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -inset-1 rounded-full border-2 border-dashed border-tl-accent-yellow opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+        ></span>
+
+        <!-- Tooltip pixelado discreto en hover (invisible en reposo para respetar el círculo limpio de la referencia) -->
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 whitespace-nowrap border-2 border-tl-navbar-text bg-tl-navbar-bg px-2.5 py-1 font-pixel text-[10px] uppercase tracking-wider text-tl-accent-yellow opacity-0 shadow-[3px_3px_0_var(--color-accent-red)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          {isPricingPage ? '← PORTAFOLIO' : 'TARIFAS.EXE'}
+        </span>
+      </a>
+    </div>
+  </nav>
+</header>

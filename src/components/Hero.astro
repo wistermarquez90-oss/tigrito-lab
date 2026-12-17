@@ -1,0 +1,115 @@
+---
+import { siteConfig } from '../data/portfolioData.js';
+import { withBase } from '../utils/paths.js';
+
+const heroBgSrc = withBase(siteConfig.hero.backgroundImage);
+const retroPcSrc = withBase(siteConfig.hero.retroPcImage);
+---
+
+<section
+  id="inicio"
+  class="relative flex min-h-[540px] sm:min-h-[620px] md:min-h-[680px] w-full flex-col items-center justify-between overflow-hidden px-4 py-12 sm:py-16"
+>
+  <!-- Fondo de respaldo estilo Bliss pixelado (visible incluso si falta hero-bg.png) -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-0"
+    style="background: linear-gradient(180deg, #105ef2 0%, #3a96ff 36%, #94d2ff 56%, #74bc2a 57%, #4c8618 78%, #1c3a08 100%);"
+  ></div>
+
+  <!-- Imagen de fondo pixelada (public/assets/hero-bg.png) -->
+  <img
+    src={heroBgSrc}
+    alt=""
+    aria-hidden="true"
+    loading="eager"
+    decoding="async"
+    onerror="this.style.display='none'"
+    class="pixelated pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center select-none"
+  />
+
+  <!-- Textura sutil de rejilla mosaico pixelado sobre el fondo -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-[1] opacity-20"
+    style="background-image: linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px); background-size: 16px 16px;"
+  ></div>
+
+  <!-- Degradado inferior sutil para garantizar máxima legibilidad del texto sobre la pradera -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+  ></div>
+
+  <!-- Bloque central: PC Retro pixelada detrás de "Tigrito LAB / By calo" -->
+  <div class="relative z-10 my-auto flex w-full max-w-4xl flex-col items-center justify-center pt-4 sm:pt-8">
+    <!-- Computadora retro pixelada centrada detrás del texto (public/assets/pc-retro.png) -->
+    <div
+      class="relative flex w-full items-center justify-center"
+      data-pixel-reveal
+    >
+      <img
+        src={retroPcSrc}
+        alt="Computadora retro pixelada de Tigrito LAB"
+        loading="eager"
+        decoding="async"
+        onerror="this.style.opacity='0'"
+        class="pixelated pointer-events-none w-[290px] sm:w-[410px] md:w-[480px] max-w-[90vw] select-none drop-shadow-[0_14px_28px_rgba(0,40,95,0.35)] hero-pc-float"
+      />
+
+      <!-- Título principal superpuesto centrado exactamente como en la imagen -->
+      <div class="absolute inset-0 flex flex-col items-center justify-center px-2">
+        <div class="inline-flex flex-col items-end">
+          <h1
+            class="font-display text-5xl sm:text-7xl md:text-[5.5rem] font-black leading-[0.95] tracking-[-0.03em] text-white hero-title-shadow text-center select-none"
+          >
+            {siteConfig.brandTitle}
+          </h1>
+          <p
+            class="mt-1 sm:mt-1.5 pr-1 sm:pr-2 font-sans text-lg sm:text-2xl md:text-[1.7rem] font-bold tracking-tight text-white hero-sub-shadow"
+          >
+            {siteConfig.brandAuthor}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bajada centrada sobre la pradera verde -->
+  <div
+    class="relative z-10 mt-6 sm:mt-8 flex flex-col items-center text-center"
+    data-pixel-reveal
+  >
+    <p
+      class="font-sans text-base sm:text-2xl md:text-[1.85rem] font-black uppercase tracking-[0.04em] text-white hero-sub-shadow"
+    >
+      {siteConfig.hero.welcomeHeadline}
+    </p>
+    <p
+      class="mt-1 font-sans text-sm sm:text-lg md:text-xl font-normal italic tracking-[0.14em] text-white/95 hero-sub-shadow"
+    >
+      {siteConfig.hero.welcomeSubline}
+    </p>
+  </div>
+</section>
+
+<style>
+  @keyframes pc-float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  .hero-pc-float {
+    animation: pc-float 4.8s steps(4, end) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-pc-float {
+      animation: none;
+    }
+  }
+</style>

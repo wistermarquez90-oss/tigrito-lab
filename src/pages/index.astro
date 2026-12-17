@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import PixelDitherLayer from '../components/PixelDitherLayer.astro';
+import AboutSkills from '../components/AboutSkills.astro';
+import PortfolioSection from '../components/PortfolioSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+---
+
+<BaseLayout>
+  <!-- A. Barra de navegación superior negra -->
+  <Navbar />
+
+  <main>
+    <!-- B. Hero Section: pradera + cielo pixelado + PC retro + Tigrito LAB -->
+    <Hero />
+
+    <!-- C. Cinta Infinita (Marquee azul eléctrico con bordes pixelados) -->
+    <Marquee />
+
+    <!-- D & E. Canvas principal verde esmeralda con dithering pixelado -->
+    <div class="relative w-full overflow-hidden bg-tl-main-bg text-tl-main-text">
+      <PixelDitherLayer />
+      <AboutSkills />
+      <PortfolioSection />
+    </div>
+
+    <!-- F. Sección final blanca: "HAGAMOS ALGO" + Botón a Tarifas -->
+    <ContactSection />
+  </main>
+</BaseLayout>

@@ -1,0 +1,137 @@
+---
+import {
+  horizontalVideos,
+  verticalVideos,
+  verticalDriveFolderUrl,
+} from '../data/portfolioData.js';
+import VideoCard from './VideoCard.astro';
+
+const podcastsCount = horizontalVideos.filter((v) => v.group === 'Podcasts').length;
+const vlogsCount = horizontalVideos.filter((v) => v.group === 'Vlogs').length;
+---
+
+<section
+  id="portafolio"
+  class="relative z-10 mx-auto max-w-5xl px-5 pt-4 pb-20 sm:px-8 sm:pt-8 sm:pb-24"
+>
+  <!-- Título gigante en rojo-naranja exacto a la imagen de referencia -->
+  <div class="text-center" data-pixel-reveal>
+    <h2
+      class="font-display text-[3.8rem] sm:text-[5.8rem] md:text-[7.2rem] font-black leading-[0.95] tracking-[-0.03em] text-tl-accent-red drop-shadow-[0_3px_0_rgba(0,0,0,0.18)] select-none"
+    >
+      Portafolio
+    </h2>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- FORMATO HORIZONTAL (16:9 — YOUTUBE PODCASTS & VLOGS)                   -->
+  <!-- ====================================================================== -->
+  <div class="mt-8 sm:mt-10">
+    <!-- Encabezado compacto + filtros instantáneos -->
+    <div
+      class="mb-5 flex flex-wrap items-center justify-between gap-3"
+      data-pixel-reveal
+    >
+      <div class="flex items-center gap-2">
+        <span class="inline-block h-2.5 w-2.5 bg-tl-accent-yellow"></span>
+        <h3 class="font-pixel text-xs sm:text-sm uppercase tracking-wider text-white">
+          Formato Horizontal (16:9)
+        </h3>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="Filtrar videos horizontales por categoría"
+      >
+        <button
+          type="button"
+          data-portfolio-filter="all"
+          aria-pressed="true"
+          class="filter-tab cursor-pointer border-2 border-white bg-tl-accent-yellow px-2.5 py-1 font-pixel text-[10px] uppercase text-tl-navbar-bg shadow-[2px_2px_0_#000000] transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          Todos ({horizontalVideos.length})
+        </button>
+        <button
+          type="button"
+          data-portfolio-filter="Podcasts"
+          aria-pressed="false"
+          class="filter-tab cursor-pointer border-2 border-white/60 bg-black/25 px-2.5 py-1 font-pixel text-[10px] uppercase text-white transition-all duration-150 hover:border-white hover:bg-black/45"
+        >
+          Podcasts ({podcastsCount})
+        </button>
+        <button
+          type="button"
+          data-portfolio-filter="Vlogs"
+          aria-pressed="false"
+          class="filter-tab cursor-pointer border-2 border-white/60 bg-black/25 px-2.5 py-1 font-pixel text-[10px] uppercase text-white transition-all duration-150 hover:border-white hover:bg-black/45"
+        >
+          Vlogs ({vlogsCount})
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid 3 columnas exacto a la referencia (3 Podcasts arriba + 3 Vlogs abajo) -->
+    <div
+      id="horizontal-videos-grid"
+      class="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {horizontalVideos.map((video) => (
+        <VideoCard
+          format="horizontal"
+          youtubeId={video.youtubeId}
+          client={video.client}
+          category={video.category}
+          projectType={video.projectType}
+          title={video.title}
+          group={video.group}
+        />
+      ))}
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- FORMATO VERTICAL (9:16 — GOOGLE DRIVE)                                 -->
+  <!-- ====================================================================== -->
+  <div class="mt-14 sm:mt-16">
+    <div
+      class="mb-6 flex flex-wrap items-center justify-between gap-3"
+      data-pixel-reveal
+    >
+      <div class="flex items-center gap-2">
+        <span class="inline-block h-2.5 w-2.5 bg-tl-accent-red"></span>
+        <h3 class="font-pixel text-xs sm:text-sm uppercase tracking-wider text-white">
+          Formato Vertical (9:16)
+        </h3>
+      </div>
+
+      <!-- Enlace discreto a la carpeta general de Google Drive -->
+      <a
+        href={verticalDriveFolderUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-white/85 underline decoration-white/40 underline-offset-4 transition-colors hover:text-tl-accent-yellow hover:decoration-tl-accent-yellow"
+      >
+        <span>Ver carpeta completa en Drive</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <!-- Grid vertical centrado de 3 tarjetas (replica la fila inferior de la imagen) -->
+    <div class="mx-auto grid max-w-4xl grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+      {verticalVideos.map((video) => (
+        <VideoCard
+          format="vertical"
+          driveId={video.driveId}
+          driveFolderUrl={verticalDriveFolderUrl}
+          client={video.client}
+          category={video.category}
+          projectType={video.projectType}
+          duration={video.duration}
+          previewLabel={video.previewLabel}
+          accentTint={video.accentTint}
+        />
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,45 @@
+/**
+ * ============================================================================
+ * SISTEMA CENTRALIZADO DE PALETA DE COLORES — TIGRITO LAB (By calo)
+ * ============================================================================
+ * Cambia cualquiera de estas variables CSS en `:root` para actualizar toda la
+ * identidad cromática del sitio (navbar, marquee, fondo verde con dithering,
+ * bloques de skills, estrellas del avatar, títulos, transición pixelada y
+ * página de tarifas) sin tocar ningún componente.
+ *
+ * Estas variables están conectadas directamente a Tailwind CSS en
+ * `src/styles/global.css` mediante `@theme inline`.
+ * ============================================================================
+ */
+
+:root {
+  /* 1. Barra de navegación superior */
+  --color-navbar-bg: #000000;
+  --color-navbar-text: #FFFFFF;
+
+  /* 2. Cinta infinita divisoria (Marquee azul eléctrico) */
+  --color-marquee-bg: #0000FF;
+
+  /* 3. Fondo principal verde esmeralda y patrón de píxeles/dithering */
+  --color-main-bg: #00A884;
+  --color-main-pixel: #007A5E;
+
+  /* 4. Acentos retro (Skills, marco luminoso del avatar, títulos y estrellas) */
+  --color-accent-yellow: #FFEE00;
+  --color-accent-red: #FF3B1D;
+
+  /* 5. Sección final blanca ("HAGAMOS ALGO" / Trabajemos juntos) */
+  --color-contact-bg: #FFFFFF;
+  --color-contact-text: #111111;
+
+  /* --------------------------------------------------------------------------
+   * Colores derivados automáticamente (no necesitas tocarlos, pero puedes
+   * sobrescribirlos si quieres un contraste personalizado)
+   * -------------------------------------------------------------------------- */
+  --color-main-text: #FFFFFF;
+  --color-marquee-text: #FFFFFF;
+  --color-contact-muted: color-mix(in srgb, var(--color-contact-text) 62%, transparent);
+  --color-contact-border: color-mix(in srgb, var(--color-contact-text) 16%, transparent);
+  --color-card-surface: color-mix(in srgb, var(--color-main-pixel) 45%, #000000 35%);
+  --color-yellow-glow: color-mix(in srgb, var(--color-accent-yellow) 38%, #FFFFFF);
+}

@@ -1,0 +1,43 @@
+---
+import { siteConfig } from '../data/portfolioData.js';
+
+interface Props {
+  items?: string[];
+}
+
+const { items = siteConfig.marqueeItems } = Astro.props;
+// Repetimos la secuencia varias veces por pista para garantizar loop infinito sin huecos en pantallas ultrawide
+const repeated = [...items, ...items, ...items, ...items];
+---
+
+<div
+  class="marquee-wrapper relative w-full overflow-hidden bg-tl-marquee-bg py-2 sm:py-2.5 text-tl-marquee-text select-none"
+  role="region"
+  aria-label="Especialidades de edición audiovisual"
+>
+  <!-- Borde superior punteado estilo píxel -->
+  <div aria-hidden="true" class="marquee-pixel-dots mb-2 sm:mb-2.5"></div>
+
+  <!-- Pista infinita continua -->
+  <div class="marquee-track">
+    <div class="flex shrink-0 items-center">
+      {repeated.map((label) => (
+        <span class="inline-flex items-center font-sans text-base sm:text-xl md:text-2xl font-black italic uppercase tracking-[0.03em] whitespace-nowrap">
+          <span class="px-3 sm:px-4">{label}</span>
+          <span aria-hidden="true" class="opacity-95 font-normal not-italic">|</span>
+        </span>
+      ))}
+    </div>
+    <div class="flex shrink-0 items-center" aria-hidden="true">
+      {repeated.map((label) => (
+        <span class="inline-flex items-center font-sans text-base sm:text-xl md:text-2xl font-black italic uppercase tracking-[0.03em] whitespace-nowrap">
+          <span class="px-3 sm:px-4">{label}</span>
+          <span class="opacity-95 font-normal not-italic">|</span>
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- Borde inferior punteado estilo píxel -->
+  <div aria-hidden="true" class="marquee-pixel-dots mt-2 sm:mt-2.5"></div>
+</div>
