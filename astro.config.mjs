@@ -23,8 +23,8 @@ import tailwindcss from '@tailwindcss/vite';
  * ============================================================================
  */
 export default defineConfig({
-  site: 'https://TU-USUARIO.github.io',
-  base: '/TU-REPOSITORIO', // Cambia a '/' si usas dominio propio o repo principal TU-USUARIO.github.io
+  site: 'https://wistermarquez90-oss.github.io',
+  base: '/tigrito-lab', // Cambia a '/' si usas dominio propio o repo principal TU-USUARIO.github.io
   trailingSlash: 'ignore',
 
   vite: {
